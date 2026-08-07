@@ -7,6 +7,9 @@ import sys
 
 from xml.etree.ElementTree import Element, SubElement, tostring
 
+if sys.version_info[0] >= 3:
+    unicode = str
+
 """
 You should run your script via /bin/bash with all escape options ticked.
 The command line should be
@@ -59,7 +62,9 @@ def config():
     return _create('config')
 
 def decode(s):
-    return unicodedata.normalize('NFD', s.decode('utf-8'))
+    if isinstance(s, bytes):
+        s = s.decode('utf-8')
+    return unicodedata.normalize('NFD', s)
 
 def uid(uid):
     return u'-'.join(map(str, (bundleid, uid)))
@@ -77,7 +82,10 @@ def work(volatile):
     return _create(os.path.join(os.path.expanduser(path), bundleid))
 
 def write(text):
-    sys.stdout.write(text)
+    if isinstance(text, bytes):
+        sys.stdout.buffer.write(text)
+    else:
+        sys.stdout.write(text)
 
 def xml(items, maxresults=_MAX_RESULTS_DEFAULT):
     root = Element('items')
